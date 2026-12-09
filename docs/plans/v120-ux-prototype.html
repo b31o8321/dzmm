@@ -573,7 +573,7 @@ body.anno-on [data-anno]::after {
           <div class="page" id="p-worlds">
             <div class="h-display" style="font-size:24px;margin-bottom:14px" data-anno="页面主标题收紧为 24px，正文用 text-primary；旧版此处是低对比大标题占半屏。">你的世界</div>
 
-            <div class="card pressable" data-anno="世界卡挂载封面（M3）：有图显示 done 封面；无图显示占位底 + 可生成提示。封面右侧徽标显示最新旅程状态。" onclick="enterPlay()">
+            <div class="card pressable" data-anno="世界卡封面位（本期后置生图）：交付占位形态（题材底色 + 题材 emoji 徽记），不依赖生图；徽标显示最新旅程状态。" onclick="enterPlay()">
               <div class="cover">
                 <div class="art">🏮</div>
                 <span class="badge">旅程进行中 · 第 2 天</span>
@@ -611,7 +611,7 @@ body.anno-on [data-anno]::after {
             </div>
 
             <!-- 场景插画横幅（M3 挂载效果） -->
-            <div class="scene-banner beat" data-anno="回合插画（M3）：生成中显示骨架占位；失败静默隐藏不占位；点大图放大；🎲 重摇调用同一端点。">
+            <div class="scene-banner beat" data-anno="插画位（本期后置生图）：交付优雅占位形态——空态短文案 + 🎲 生成入口；位置与尺寸即未来挂载位。">
               <div class="art">🌉</div>
               <span class="tag">潮声栈桥 · 回合插画</span>
               <span class="reroll">🎲 重摇</span>
@@ -974,7 +974,7 @@ body.anno-on [data-anno]::after {
 <section class="token-section" id="openq" style="padding-bottom:80px">
   <h2>⑤ 请你评审时表态的问题</h2>
   <div class="card" style="max-width:1200px">
-    <div class="detail-row" style="padding:12px 0;border-bottom:1px solid var(--border)"><span class="k" style="width:64px;color:var(--accent)">Q1</span><span style="font-size:14px;color:var(--text-secondary)">视觉层媒体在原型中用「占位底 + emoji」示意挂载位置——真实生图效果（ComfyUI M4 联调）未验证，是否接受首版仅挂载「已有 done 媒体」+ 优雅占位？</span></div>
+    <div class="detail-row" style="padding:12px 0;border-bottom:1px solid var(--border)"><span class="k" style="width:64px;color:var(--success)">Q1 ✓</span><span style="font-size:14px;color:var(--text-secondary)">已决策（2026-12-09）：生图暂不考虑——本期界面改造不依赖视觉层；封面/立绘/插画位置保留优雅占位与「生成」入口，真实挂载待视觉层联调后另起一轮。</span></div>
     <div class="detail-row" style="padding:12px 0;border-bottom:1px solid var(--border)"><span class="k" style="width:64px;color:var(--accent)">Q2</span><span style="font-size:14px;color:var(--text-secondary)">流式叙事（手机端逐段显示）改动面大（跨 HTTP/嵌入两层）——是否纳入 v1.12.0 本轮？（桌面已有流式，原型展示的是统一后的等待形态）</span></div>
     <div class="detail-row" style="padding:12px 0"><span class="k" style="width:64px;color:var(--accent)">Q3</span><span style="font-size:14px;color:var(--text-secondary)">主题：首版只交付「烛光（暗）+ 纸页（亮）」两套，其余 7 套旧氛围主题是否保留为历史兼容（不进 token 系统）？</span></div>
   </div>
