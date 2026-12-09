@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="candle">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DZMM v1.12.0 UX 跃升 · 高保真原型（评审稿）</title>
+<style>
+/* ============================================================
+   DZMM v1.12.0 设计 token（评审稿）
+   对应 audit.md 的 P0 结论：对比度系统失效 / 零视觉锚点 / 等待无反馈。
+   令牌命名与双端共享：CSS 变量 = Flutter ThemeExtension 同名。
+   ============================================================ */
+:root[data-theme="candle"] {
+  /* 色板 · 暗色（默认：烛光） */
+  --bg: #14100b;              /* 页面底 */
+  --surface: #1e1710;         /* 卡片面 */
+  --surface-raised: #2a2118;  /* 浮层面（菜单/抽屉） */
+  --surface-sunken: #0e0b07;  /* 凹陷面（叙事底/输入框底） */
+  --border: rgba(226, 165, 88, 0.16);
+  --border-strong: rgba(226, 165, 88, 0.34);
+  --text-primary: #f2e6c8;    /* 正文/标题 —— 对 bg 对比度 12.9:1 (AA+) */
+  --text-secondary: #c9b394;  /* 说明文字 —— 8.1:1 (AA) */
+  --text-tertiary: #93815f;   /* 辅助角标 —— 4.6:1 (AA) 仅限小标签 */
+  --accent: #e2a558;          /* 烛金：主行动/链接 */
+  --accent-strong: #f0bd7d;   /* hover/强调 */
+  --on-accent: #14100b;
+  --success: #9ac48a; --success-bg: rgba(154,196,138,.14);
+  --warning: #e2a558; --warning-bg: rgba(226,165,88,.12);
+  --danger: #e2836f;  --danger-bg: rgba(226,131,111,.14);
+  /* 视觉层媒体占位底（立绘/封面/插画骨架） */
+  --media-placeholder: linear-gradient(135deg, #2a2118 0%, #1e1710 55%, #171210 100%);
+}
+:root[data-theme="paper"] {
+  --bg: #f2eee5; --surface: #faf7f0; --surface-raised: #ffffff; --surface-sunken: #e9e3d5;
+  --border: rgba(45,107,89,.18); --border-strong: rgba(45,107,89,.4);
+  --text-primary: #241f16; --text-secondary: #5c5546; --text-tertiary: #847b66;
+  --accent: #2d6b59; --accent-strong: #3d8a73; --on-accent: #faf7f0;
+  --success: #4d8a4d; --success-bg: rgba(77,138,77,.12);
+  --warning: #a8732a; --warning-bg: rgba(168,115,42,.12);
+  --danger: #b05341; --danger-bg: rgba(176,83,65,.12);
+  --media-placeholder: linear-gradient(135deg, #e6e0d1 0%, #f0ebdf 55%, #faf7f0 100%);
+}
+:root {
+  /* 字阶 · 中文排版 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "MiSans", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", var(--font-sans);
+  --fs-display: 28px;  --lh-display: 1.3;   /* 页面主标题 */
+  --fs-title: 20px;    --lh-title: 1.4;    /* 卡片标题 */
+  --fs-body: 16px;     --lh-body: 1.7;     /* 正文 */
+  --fs-narrative: 17px; --lh-narrative: 1.85; /* 叙事正文（核心阅读物） */
+  --fs-caption: 13px;  --lh-caption: 1.5;  /* 角标/时间戳 */
+  /* 间距 · 4pt 网格 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  /* 圆角 */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
+  /* 阴影（仅暗色需要亮化处理） */
+  --e1: 0 1px 2px rgba(0,0,0,.35);
+  --e2: 0 4px 14px rgba(0,0,0,.4);
+  --e3: 0 12px 36px rgba(0,0,0,.5);
+  /* 动效 */
+  --ease-enter: cubic-bezier(.2,.8,.2,1);
+  --t-fast: 160ms; --t-enter: 260ms; --t-settle: 480ms;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: var(--font-sans);
+  background: #0a0805;
+  color: var(--text-primary);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============ 评审文档框架 ============ */
+.doc-header {
+  max-width: 1200px; margin: 0 auto; padding: 48px 32px 8px;
+}
+.doc-header h1 { font-family: var(--font-display); font-size: 32px; color: #f2e6c8; letter-spacing: .5px; }
+.doc-header p.sub { color: #c9b394; margin-top: 10px; font-size: 15px; }
+.doc-header .gate {
+  display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 999px;
+  background: rgba(226,165,88,.14); color: var(--accent); font-size: 13px;
+  border: 1px solid rgba(226,165,88,.3);
+}
+.toc { max-width: 1200px; margin: 20px auto 0; padding: 0 32px; display: flex; gap: 10px; flex-wrap: wrap; }
+.toc a {
+  color: #c9b394; font-size: 13px; text-decoration: none; padding: 7px 14px;
+  border: 1px solid rgba(226,165,88,.2); border-radius: 999px; transition: all var(--t-fast);
+}
+.toc a:hover { color: var(--accent); border-color: rgba(226,165,88,.5); }
+
+/* token 展示区 */
+.token-section { max-width: 1200px; margin: 40px auto 0; padding: 0 32px; }
+.token-section > h2 { font-family: var(--font-display); font-size: 24px; color: #f2e6c8; margin-bottom: 6px; }
+.token-section > p.desc { color: #c9b394; font-size: 14px; margin-bottom: 18px; }
+.swatch-row { display: flex; gap: 14px; flex-wrap: wrap; }
+.swatch {
+  width: 148px; border-radius: var(--r-md); overflow: hidden; border: 1px solid rgba(255,255,255,.06);
+}
+.swatch .swatch-color { height: 64px; width: 100%; display: block; }
+.swatch .label { padding: 10px 12px; background: #17120c; font-size: 12px; color: #c9b394; }
+.swatch .label b { display: block; color: #f2e6c8; font-size: 13px; margin-bottom: 2px; }
+.type-row { display: flex; flex-direction: column; gap: 12px; }
+.type-row .demo { border: 1px dashed rgba(226,165,88,.25); border-radius: var(--r-md); padding: 14px 18px; background: #17120c; }
+.type-row .demo small { color: #93815f; display: block; margin-bottom: 4px; font-size: 12px; }
+
+/* 设备展区 */
+.stage { display: flex; gap: 56px; flex-wrap: wrap; justify-content: center; align-items: flex-start; padding: 48px 24px 96px; }
+.device-col { display: flex; flex-direction: column; gap: 16px; }
+.device-caption { text-align: center; color: #93815f; font-size: 13px; }
+.device-caption b { color: #e2c48a; font-size: 15px; display: block; margin-bottom: 2px; }
+
+/* ---------- 手机框 ---------- */
+.phone {
+  width: 392px; height: 844px; border-radius: 44px; padding: 10px;
+  background: #050403; box-shadow: 0 0 0 2px #2a2118, var(--e3);
+  position: relative; overflow: hidden;
+}
+.phone .screen {
+  width: 100%; height: 100%; border-radius: 36px; overflow: hidden;
+  background: var(--bg); display: flex; flex-direction: column; position: relative;
+  color: var(--text-primary);
+}
+.phone .notch {
+  position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+  width: 110px; height: 26px; border-radius: 14px; background: #050403; z-index: 40;
+}
+.statusbar {
+  height: 46px; flex: none; display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 24px 4px; font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums;
+}
+.appbar {
+  height: 52px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 var(--sp-4);
+}
+.appbar .title { font-size: var(--fs-title); font-weight: 700; font-family: var(--font-display); letter-spacing: 1px; }
+.appbar .sub { font-size: var(--fs-caption); color: var(--text-tertiary); }
+.appbar .spacer { flex: 1; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--text-secondary); border: 1px solid transparent; cursor: pointer; background: transparent; font-size: 17px;
+}
+.icon-btn:hover { color: var(--accent); }
+.appbar-btn {
+  padding: 7px 14px; border-radius: var(--r-pill); font-size: 13px; cursor: pointer;
+  background: var(--surface-raised); color: var(--text-primary); border: 1px solid var(--border);
+}
+.appbar-btn.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; border-color: transparent; }
+
+/* 底部导航 */
+.tabbar {
+  flex: none; height: 62px; display: flex; background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+}
+.tabbar .tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 11px; color: var(--text-tertiary); cursor: pointer; position: relative;
+  transition: color var(--t-fast);
+}
+.tabbar .tab .ic { font-size: 20px; line-height: 1; }
+.tabbar .tab.active { color: var(--accent); font-weight: 600; }
+.tabbar .tab.active::before {
+  content: ""; position: absolute; top: 0; width: 32px; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent);
+}
+
+/* 页面容器 */
+.pager { flex: 1; position: relative; overflow: hidden; }
+.page {
+  position: absolute; inset: 0; overflow-y: auto; padding: var(--sp-4);
+  display: none; scrollbar-width: none;
+}
+.page::-webkit-scrollbar { display: none; }
+.page.active { display: block; animation: page-in var(--t-enter) var(--ease-enter); }
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* 单一滚动源纪律：page 是唯一滚动容器；底部操作区固定 flex:none。 */
+
+/* ---------- 通用组件 ---------- */
+.eyebrow { font-size: 12px; letter-spacing: 2px; color: var(--text-tertiary); text-transform: uppercase; }
+.h-display { font-family: var(--font-display); font-size: var(--fs-display); line-height: var(--lh-display); color: var(--text-primary); font-weight: 700; }
+.h-title { font-family: var(--font-display); font-size: var(--fs-title); line-height: var(--lh-title); color: var(--text-primary); font-weight: 600; }
+.body-text { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-secondary); overflow-wrap: anywhere; }
+.caption { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-tertiary); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 46px; padding: 0 22px; border-radius: var(--r-md);
+  font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+  transition: transform var(--t-fast), filter var(--t-fast);
+  font-family: var(--font-sans);
+}
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--e1); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.tonal { background: var(--surface-raised); color: var(--text-primary); border-color: var(--border); }
+.btn.ghost { background: transparent; color: var(--text-secondary); }
+.btn.block { width: 100%; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: var(--sp-4); margin-bottom: var(--sp-3);
+}
+.card.pressable { cursor: pointer; transition: transform var(--t-fast), border-color var(--t-fast); }
+.card.pressable:hover { border-color: var(--border-strong); }
+.card.pressable:active { transform: scale(.985); }
+
+/* 世界封面（视觉层 M3 挂载效果演示：真实产品里为生成封面图） */
+.cover {
+  height: 120px; border-radius: var(--r-md); background: var(--media-placeholder);
+  position: relative; overflow: hidden; margin-bottom: var(--sp-3);
+  display: flex; align-items: flex-end; padding: 12px;
+}
+.cover .art { position: absolute; inset: 0; display: grid; place-items: center; font-size: 44px; opacity: .9; }
+.cover::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 30%, rgba(10,8,5,.72) 100%);
+}
+.cover .cover-title { position: relative; z-index: 1; font-family: var(--font-display); font-size: 18px; color: #f2e6c8; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.cover .badge {
+  position: absolute; top: 10px; right: 10px; z-index: 1; font-size: 11px; padding: 3px 9px;
+  border-radius: 999px; background: rgba(10,8,5,.55); color: #e2c48a; border: 1px solid rgba(226,165,88,.35);
+}
+
+/* 叙事卡 */
+.beat { animation: beat-in var(--t-settle) var(--ease-enter); }
+@keyframes beat-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.beat .beat-loc { font-size: var(--fs-caption); color: var(--text-tertiary); margin-bottom: 4px; letter-spacing: 1px; }
+.beat .beat-title { font-family: var(--font-display); font-size: var(--fs-title); margin-bottom: 10px; color: var(--text-primary); }
+.beat .beat-text { font-size: var(--fs-narrative); line-height: var(--lh-narrative); color: var(--text-primary); overflow-wrap: anywhere; }
+.beat .dialogue {
+  margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent);
+  background: var(--surface-sunken); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  font-size: var(--fs-narrative); line-height: var(--lh-narrative); overflow-wrap: anywhere;
+}
+.beat .dialogue b { color: var(--accent); font-weight: 600; }
+.beat .feedback {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;
+}
+.beat .feedback span {
+  font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  background: var(--success-bg); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
+  animation: chip-in var(--t-settle) var(--ease-enter) backwards;
+}
+.beat .feedback span:nth-child(2) { animation-delay: 120ms; }
+.beat .feedback span:nth-child(3) { animation-delay: 240ms; }
+@keyframes chip-in { from { opacity: 0; transform: translateY(6px) scale(.9); } to { opacity: 1; transform: none; } }
+
+/* 场景插画横幅（M3：回合插画挂载效果） */
+.scene-banner {
+  height: 150px; border-radius: var(--r-md); margin-bottom: var(--sp-3);
+  background: var(--media-placeholder); position: relative; overflow: hidden; cursor: zoom-in;
+}
+.scene-banner .art { position: absolute; inset: 0; display: grid; place-items: center; font-size: 52px; }
+.scene-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(10,8,5,.6)); }
+.scene-banner .tag {
+  position: absolute; left: 12px; bottom: 10px; z-index: 1; font-size: 12px; color: #e2c48a;
+}
+.scene-banner .reroll {
+  position: absolute; right: 10px; bottom: 8px; z-index: 1; font-size: 12px; padding: 5px 12px;
+  border-radius: 999px; background: rgba(10,8,5,.6); color: #e2c48a; border: 1px solid rgba(226,165,88,.4);
+}
+
+/* 选项 */
+.choices { display: flex; flex-direction: column; gap: 10px; }
+.choice {
+  text-align: left; min-height: 52px; padding: 13px 16px; border-radius: var(--r-md);
+  background: var(--surface-raised); border: 1px solid var(--border); color: var(--text-primary);
+  font-size: 15px; line-height: 1.6; cursor: pointer; font-family: var(--font-sans);
+  display: flex; gap: 10px; align-items: flex-start;
+  transition: border-color var(--t-fast), background var(--t-fast), transform var(--t-fast);
+  overflow-wrap: anywhere;
+}
+.choice:hover { border-color: var(--accent); }
+.choice:active { transform: scale(.985); }
+.choice .dot { color: var(--accent); font-size: 13px; margin-top: 3px; flex: none; }
+
+/* 行动输入区（固定于底部，单一滚动源之外） */
+.action-dock {
+  flex: none; padding: var(--sp-3) var(--sp-4) var(--sp-2); background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.action-dock .input-row { display: flex; gap: 8px; }
+.action-dock input {
+  flex: 1; height: 44px; border-radius: var(--r-md); border: 1px solid var(--border);
+  background: var(--surface-sunken); color: var(--text-primary); padding: 0 14px; font-size: 15px;
+  font-family: var(--font-sans); outline: none;
+}
+.action-dock input:focus { border-color: var(--accent); }
+.action-dock .send {
+  width: 52px; height: 44px; border-radius: var(--r-md); background: var(--accent);
+  color: var(--on-accent); font-size: 18px; border: none; cursor: pointer;
+}
+.action-dock .hint { font-size: 12px; color: var(--text-tertiary); margin-top: 8px; }
+
+/* 生成等待：骨架 + 阶段 + 流式 */
+.skeleton-line {
+  height: 14px; border-radius: 6px; margin-bottom: 10px;
+  background: linear-gradient(90deg, var(--surface-raised) 25%, color-mix(in srgb, var(--surface-raised) 55%, var(--border)) 50%, var(--surface-raised) 75%);
+  background-size: 200% 100%; animation: shimmer 1.3s linear infinite;
+}
+.skeleton-line.w60 { width: 60%; } .skeleton-line.w90 { width: 90%; } .skeleton-line.w75 { width: 75%; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.stage-hint { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-sunken); border: 1px dashed var(--border-strong); font-size: 14px; color: var(--text-secondary); margin-bottom: 14px; }
+.stage-hint .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: pulse 1.1s ease-in-out infinite; flex: none; }
+@keyframes pulse { 0%,100% { opacity: .35; transform: scale(.85);} 50% { opacity: 1; transform: scale(1.1);} }
+.streaming-cursor { display: inline-block; width: 2px; height: 1.1em; background: var(--accent); vertical-align: -0.15em; margin-left: 2px; animation: blink .9s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* 回合结算：摘要条 + 抽屉 */
+.settle-bar {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin: var(--sp-3) 0;
+  border-radius: var(--r-md); background: var(--warning-bg); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+  font-size: 13.5px; color: var(--text-primary); cursor: pointer;
+  animation: bar-in var(--t-settle) var(--ease-enter);
+}
+@keyframes bar-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.settle-bar .chev { margin-left: auto; color: var(--text-tertiary); }
+/* 抽屉（分级详情） */
+.drawer-mask {
+  position: absolute; inset: 0; background: rgba(5,4,3,.55); z-index: 30; display: none;
+  align-items: flex-end;
+}
+.drawer-mask.open { display: flex; animation: fade var(--t-fast) ease; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.drawer {
+  width: 100%; max-height: 68%; background: var(--surface-raised);
+  border-radius: 20px 20px 0 0; padding: var(--sp-5) var(--sp-4); overflow-y: auto;
+  animation: drawer-up var(--t-enter) var(--ease-enter);
+}
+@keyframes drawer-up { from { transform: translateY(60%); } to { transform: none; } }
+.drawer .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 0 auto 16px; }
+.drawer h3 { font-family: var(--font-display); font-size: 18px; margin-bottom: 12px; }
+.drawer .detail-row { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.drawer .detail-row:last-of-type { border-bottom: none; }
+.drawer .detail-row .k { color: var(--text-tertiary); flex: none; width: 72px; }
+
+/* 弹层语义演示：sheet / dialog */
+.dialog-mask {
+  position: absolute; inset: 0; background: rgba(5,4,3,.55); z-index: 32; display: none;
+  align-items: center; justify-content: center; padding: 32px;
+}
+.dialog-mask.open { display: flex; animation: fade var(--t-fast) ease; }
+.dialog {
+  width: 100%; max-width: 320px; background: var(--surface-raised); border-radius: var(--r-lg);
+  padding: var(--sp-5) var(--sp-4); animation: dialog-in var(--t-enter) var(--ease-enter);
+}
+@keyframes dialog-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.dialog h3 { font-family: var(--font-display); font-size: 17px; margin-bottom: 10px; }
+.dialog p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 18px; }
+.dialog .row { display: flex; gap: 10px; justify-content: flex-end; }
+.dialog .row .btn { height: 40px; padding: 0 18px; font-size: 14px; }
+
+/* 错误卡（可操作） */
+.error-card {
+  border-radius: var(--r-md); border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  background: var(--danger-bg); padding: 14px 16px; margin: var(--sp-3) 0;
+}
+.error-card .et { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--danger); font-weight: 600; margin-bottom: 6px; }
+.error-card .ed { font-size: 13.5px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 12px; overflow-wrap: anywhere; }
+.error-card .ea { display: flex; gap: 10px; }
+.error-card .btn { height: 36px; padding: 0 16px; font-size: 13.5px; }
+
+/* 面板 chips（游玩页按需浮现的操作） */
+.panel-chips { display: flex; gap: 8px; margin-bottom: var(--sp-3); flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--r-pill);
+  background: var(--surface-raised); border: 1px solid var(--border); font-size: 13px; color: var(--text-secondary);
+  cursor: pointer; transition: all var(--t-fast);
+}
+.chip:hover { color: var(--text-primary); border-color: var(--border-strong); }
+.chip .n { background: var(--accent); color: var(--on-accent); border-radius: 999px; font-size: 11px; padding: 1px 7px; font-weight: 700; }
+
+/* 列表条目 */
+.world-item { display: flex; gap: 12px; }
+.world-item .thumb {
+  width: 84px; height: 84px; border-radius: var(--r-md); background: var(--media-placeholder);
+  flex: none; display: grid; place-items: center; font-size: 30px; overflow: hidden; position: relative;
+}
+.world-item .meta { min-width: 0; }
+.world-item .meta .nm { font-family: var(--font-display); font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.world-item .meta .ds { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.55; overflow-wrap: anywhere; }
+.world-item .meta .tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.world-item .meta .tags span { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--surface-sunken); color: var(--text-tertiary); border: 1px solid var(--border); }
+
+/* 表单 */
+.field { margin-bottom: var(--sp-4); }
+.field label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 7px; }
+.field input, .field textarea, .field select {
+  width: 100%; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--r-md);
+  color: var(--text-primary); font-size: 15px; padding: 12px 14px; font-family: var(--font-sans); outline: none;
+}
+.field input:focus, .field textarea:focus { border-color: var(--accent); }
+.field textarea { resize: none; line-height: 1.7; }
+.field .help { font-size: 12px; color: var(--text-tertiary); margin-top: 6px; line-height: 1.5; }
+.segment { display: flex; background: var(--surface-sunken); border-radius: var(--r-md); padding: 3px; gap: 3px; }
+.segment span { flex: 1; text-align: center; padding: 8px 0; font-size: 13.5px; border-radius: 9px; color: var(--text-secondary); cursor: pointer; }
+.segment span.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+/* 首启步骤 */
+.steps { display: flex; flex-direction: column; gap: 12px; margin-top: var(--sp-5); }
+.step-row { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); }
+.step-row.done { opacity: .62; }
+.step-row .no {
+  width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-size: 14px; font-weight: 700; background: var(--surface-raised); color: var(--accent); border: 1px solid var(--border-strong);
+}
+.step-row.done .no { background: var(--success-bg); color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+.step-row .tx b { display: block; font-size: 15px; margin-bottom: 3px; }
+.step-row .tx span { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ---------- 桌面框 ---------- */
+.desktop {
+  width: 1160px; height: 760px; border-radius: 18px; overflow: hidden;
+  background: var(--bg); color: var(--text-primary);
+  box-shadow: 0 0 0 2px #2a2118, var(--e3); display: flex; flex-direction: column; position: relative;
+}
+.d-titlebar {
+  height: 40px; flex: none; display: flex; align-items: center; padding: 0 14px; gap: 10px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent); border-bottom: 1px solid var(--border);
+  font-size: 12.5px; color: var(--text-tertiary);
+}
+.d-titlebar .dots { display: flex; gap: 6px; }
+.d-titlebar .dots i { width: 11px; height: 11px; border-radius: 50%; background: #3a2f22; }
+.d-titlebar .brand { font-family: var(--font-display); font-weight: 700; letter-spacing: 2px; color: var(--text-secondary); }
+.d-titlebar .host { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.d-titlebar .host .ok { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+.d-body { flex: 1; display: flex; min-height: 0; }
+.d-sidenav {
+  width: 200px; flex: none; border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px;
+}
+.d-sidenav .item {
+  display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--r-md);
+  font-size: 14.5px; color: var(--text-secondary); cursor: pointer; border: 1px solid transparent;
+}
+.d-sidenav .item:hover { color: var(--text-primary); }
+.d-sidenav .item.active { background: var(--surface-raised); color: var(--accent); border-color: var(--border); font-weight: 600; }
+.d-sidenav .gap { flex: 1; }
+.d-main { flex: 1; min-width: 0; position: relative; }
+.d-view { position: absolute; inset: 0; overflow-y: auto; padding: var(--sp-6); display: none; }
+.d-view.active { display: block; animation: page-in var(--t-enter) var(--ease-enter); }
+.d-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--sp-5); align-items: start; }
+
+/* 桌面自定义滚动条（对应缺陷「奇怪的滚动条」：浏览器默认滚动条 → 主题化细滚动条） */
+.desktop ::-webkit-scrollbar { width: 10px; height: 10px; }
+.desktop ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 28%, transparent); border-radius: 6px; border: 3px solid transparent; background-clip: content-box; }
+.desktop ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--accent) 55%, transparent); border: 3px solid transparent; background-clip: content-box; }
+.desktop ::-webkit-scrollbar-track { background: transparent; }
+
+/* 桌面叙事双栏：chronicle 主栏 + run-state 侧栏 */
+.d-chronicle { display: grid; grid-template-columns: 1fr 260px; gap: var(--sp-5); align-items: start; }
+
+/* 设计标注层 */
+.anno-toggle {
+  position: fixed; right: 22px; bottom: 22px; z-index: 90;
+  padding: 11px 20px; border-radius: 999px; cursor: pointer;
+  background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700;
+  border: none; box-shadow: var(--e2); font-family: var(--font-sans);
+}
+body.anno-on [data-anno] { outline: 2px dashed rgba(226,165,88,.55); outline-offset: 3px; position: relative; }
+body.anno-on [data-anno]::after {
+  content: attr(data-anno); position: absolute; top: -10px; left: 8px; transform: translateY(-100%);
+  background: #050403; color: #f0bd7d; border: 1px solid rgba(226,165,88,.4);
+  font-size: 12px; line-height: 1.5; padding: 6px 10px; border-radius: 8px; max-width: 320px; z-index: 50;
+  font-weight: 400; letter-spacing: 0; white-space: pre-line; pointer-events: none;
+}
+.seg-label { font-size: 12px; color: #93815f; margin: 26px 0 10px; letter-spacing: 1px; }
+@media (max-width: 640px) { .stage { padding: 24px 8px 96px; gap: 24px; } .desktop { transform: scale(.32); transform-origin: top center; } }
+</style>
+</head>
+<body>
+
+<header class="doc-header">
+  <h1>DZMM v1.12.0 · UX 跃升高保真原型</h1>
+  <p class="sub">评审稿 v0.1 · 2026-12-09 · 本页为可点击原型 + 设计 token 规范，评审通过后才进入代码改造（C/D 阶段）</p>
+  <span class="gate">评审门：请走完「手机 5 页 + 桌面 3 页」交互流后对每个设计表态</span>
+</header>
+<nav class="toc">
+  <a href="#tokens">① 设计 token</a>
+  <a href="#mobile">② 手机原型（5 页可点）</a>
+  <a href="#desktop">③ 桌面原型（3 页可点）</a>
+  <a href="#mapping">④ 缺陷 → 重设计对照</a>
+  <a href="#openq">⑤ 待你决策的问题</a>
+</nav>
+
+<!-- ==================== ① 设计 token ==================== -->
+<section class="token-section" id="tokens">
+  <h2>① 设计 token（双端共享）</h2>
+  <p class="desc">命名即契约：CSS 变量与 Flutter ThemeExtension 同名同值。桌面 Vue 与手机 Flutter 消费同一张表，主题只换值不改结构。暗色（烛光）为默认主题，亮色（纸页）为第二主题。</p>
+
+  <p class="seg-label">色板 · 暗色（默认）—— 修复「整页低对比」：正文一律 text-primary（≥12:1），说明文字 text-secondary（≥8:1），角标 text-tertiary 只允许小标签（≥4.6:1）</p>
+  <div class="swatch-row">
+    <div class="swatch"><div class="swatch-color" style="background:#14100b"></div><div class="label"><b>--bg 背景</b>#14100b</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#1e1710"></div><div class="label"><b>--surface 卡片</b>#1e1710</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#2a2118"></div><div class="label"><b>--surface-raised 浮层</b>#2a2118</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#0e0b07"></div><div class="label"><b>--surface-sunken 凹陷</b>#0e0b07</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#f2e6c8"></div><div class="label"><b>--text-primary 正文</b>12.9:1 AA+</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#c9b394"></div><div class="label"><b>--text-secondary 说明</b>8.1:1 AA</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#e2a558"></div><div class="label"><b>--accent 烛金</b>主行动/链接</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#9ac48a"></div><div class="label"><b>--success 成功</b>结算/就绪</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#e2836f"></div><div class="label"><b>--danger 错误</b>失败/危险</div></div>
+  </div>
+
+  <p class="seg-label">字阶 · 中文排版 —— 叙事是本产品核心阅读物，独立字阶 17px / 1.85 行高</p>
+  <div class="type-row">
+    <div class="demo"><small>--fs-display 28/1.3 · display 字体（宋体系） · 页面主标题</small><span style="font-family:var(--font-display);font-size:28px;color:#f2e6c8;font-weight:700">回到熟悉的世界，或开启新的故事。</span></div>
+    <div class="demo"><small>--fs-title 20/1.4 · 卡片标题 / 区块标题</small><span style="font-family:var(--font-display);font-size:20px;color:#f2e6c8;font-weight:600">潮雾抵港 · 雾港码头</span></div>
+    <div class="demo"><small>--fs-narrative 17/1.85 · 叙事正文（核心阅读物，长文不疲劳）</small><div style="font-size:17px;line-height:1.85;color:#f2e6c8;overflow-wrap:anywhere">潮雾在栈桥下翻涌，灯笼的光晕被水汽揉成一片片模糊的暖斑。米拉听见码头尽头传来缆绳绷紧的吱呀声——「雾灯一盏一盏灭掉了，」岚压低声音。</div></div>
+    <div class="demo"><small>--fs-caption 13/1.5 · 角标 / 时间戳 · tabular-nums</small><span style="font-size:13px;color:#93815f">第 2 天 · 19:10 潮汐 · 回合 6</span></div>
+  </div>
+
+  <p class="seg-label">间距 / 圆角 / 阴影 / 动效 —— 4pt 网格；圆角 8/12/16；动效只用于「新信息入场」，不做装饰动画</p>
+  <div class="swatch-row">
+    <div class="swatch"><div class="swatch-color" style="background:#17120c;display:flex;align-items:center;justify-content:center;gap:6px"><i style="width:8px;height:32px;background:#e2a558;border-radius:2px"></i><i style="width:16px;height:32px;background:#c9b394;border-radius:2px"></i><i style="width:24px;height:32px;background:#93815f;border-radius:2px"></i><i style="width:32px;height:32px;background:#f2e6c8;border-radius:2px"></i></div><div class="label"><b>间距</b>4 · 8 · 12 · 16 · 24 · 32</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#17120c;display:flex;align-items:center;justify-content:center;gap:8px"><i style="width:36px;height:24px;background:#e2a558;border-radius:8px"></i><i style="width:36px;height:24px;background:#e2a558;border-radius:12px"></i><i style="width:36px;height:24px;background:#e2a558;border-radius:16px"></i></div><div class="label"><b>圆角</b>8 · 12 · 16 · pill</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#17120c;display:flex;align-items:center;justify-content:center"><i style="width:52px;height:30px;background:#2a2118;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.55)"></i></div><div class="label"><b>阴影</b>e1 浮起 · e2 弹层 · e3 抽屉</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#17120c;display:flex;align-items:center;justify-content:center;gap:10px"><i style="width:10px;height:10px;border-radius:50%;background:#e2a558;animation:pulse 1.1s ease-in-out infinite"></i><span style="color:#c9b394;font-size:12px">enter 260ms</span></div><div class="label"><b>动效</b>入场 260ms / 结算 480ms</div></div>
+  </div>
+</section>
+
+<!-- ==================== ② 手机原型 ==================== -->
+<section class="token-section" id="mobile">
+  <h2>② 手机原型（可点击走完 5 页）</h2>
+  <p class="desc">操作指引：底部 4 页签切换 → 世界页点「雾港」进游玩页 → 游玩页点选项看「流式生成等待 → 结算摘要条 → 抽屉」链路；点「任务/行囊」看按需浮现的面板；点页面右上 ⚙（或设置页签）看统一后的设置页。右上角「标注」开关可显示每处设计说明。</p>
+</section>
+
+<div class="stage" id="mobile-stage">
+  <div class="device-col">
+    <div class="device-caption"><b>手机 · DZMM v1.12.0 重设计</b>392×844 · 暗色烛光主题 · 点击可交互</div>
+    <div class="phone">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="statusbar"><span>19:12</span><span>📶 🔋</span></div>
+
+        <!-- 通用 appbar（随页切换文案） -->
+        <div class="appbar" id="m-appbar">
+          <div>
+            <div class="title" id="m-appbar-title">世界</div>
+          </div>
+          <div class="spacer"></div>
+          <button class="appbar-btn" id="m-appbar-ghost" style="display:none"></button>
+          <button class="appbar-btn primary" id="m-appbar-action">＋ 新世界</button>
+        </div>
+
+        <div class="pager">
+          <!-- ===== 页 1 首启引导（仅空状态时替代世界页内容）===== -->
+          <div class="page active" id="p-onboarding">
+            <p class="eyebrow" data-anno="首启引导改为「流程化三步」：完成一步自动熄灭一步，不再是无跳转的提示卡文字墙。">开始之前</p>
+            <div class="h-display" style="margin-top:8px">三步点亮<br />你的第一个故事。</div>
+            <p class="body-text" style="margin-top:12px">DZMM 运行在你自己的电脑上，数据只留在这台设备。</p>
+            <div class="steps">
+              <div class="step-row" id="step-1" data-anno="每一步都是可操作的卡片：主按钮直达目标，完成态用勾替换序号。">
+                <div class="no">1</div>
+                <div class="tx"><b>连接一个模型</b><span>本机 Ollama / LM Studio，或任意 OpenAI 兼容服务。已发现本机服务 <b style="color:var(--success)">● 在线</b></span>
+                  <div style="margin-top:10px"><button class="btn primary" style="height:38px;font-size:13.5px" onclick="goTab('models')">去配置模型</button></div>
+                </div>
+              </div>
+              <div class="step-row" id="step-2">
+                <div class="no">2</div>
+                <div class="tx"><b>选一个世界</b><span>从「雾港」离线模板即开即玩（无需模型），或让 AI 起草你的世界。</span>
+                  <div style="margin-top:10px;display:flex;gap:8px">
+                    <button class="btn primary" style="height:38px;font-size:13.5px" onclick="demoToast('演示：直接开玩雾港模板')">雾港 · 立刻开玩</button>
+                    <button class="btn tonal" style="height:38px;font-size:13.5px" onclick="goCreate()">AI 起草世界</button>
+                  </div>
+                </div>
+              </div>
+              <div class="step-row" id="step-3">
+                <div class="no">3</div>
+                <div class="tx"><b>完成第一回合</b><span>选一个选项或写下你的行动，第一段故事就会开始。</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== 页 2 世界列表 ===== -->
+          <div class="page" id="p-worlds">
+            <div class="h-display" style="font-size:24px;margin-bottom:14px" data-anno="页面主标题收紧为 24px，正文用 text-primary；旧版此处是低对比大标题占半屏。">你的世界</div>
+
+            <div class="card pressable" data-anno="世界卡挂载封面（M3）：有图显示 done 封面；无图显示占位底 + 可生成提示。封面右侧徽标显示最新旅程状态。" onclick="enterPlay()">
+              <div class="cover">
+                <div class="art">🏮</div>
+                <span class="badge">旅程进行中 · 第 2 天</span>
+                <span class="cover-title">雾港</span>
+              </div>
+              <div class="world-item" style="margin-top:0">
+                <div class="meta">
+                  <div class="ds">潮汐涨落的无名港口。你的名字在这里比命还值钱——潮水淹没栈桥前，把雾灯重新点亮。</div>
+                  <div class="tags"><span>剧情冒险</span><span>3 段旅程</span><span>战斗已启用</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card pressable" onclick="demoToast('演示：这是另一个世界（视觉层封面挂载）')">
+              <div class="cover" style="height:96px">
+                <div class="art" style="font-size:34px">🏮🔥</div>
+                <span class="cover-title" style="font-size:15px">夜市妖怪侦探社：万味长街的灯笼鬼开始吞噬食客的名字（超长世界名压测样例）🎉</span>
+              </div>
+              <div class="caption" style="margin-top:0">1 段旅程 · AI 起草</div>
+            </div>
+
+            <div class="card pressable" style="border-style:dashed;cursor:pointer" onclick="goCreate()" data-anno="空槽位卡片代替旧版「从模板开始」藏下拉的问题：模板路径现在是一等入口。">
+              <div style="display:flex;align-items:center;gap:12px">
+                <div style="width:44px;height:44px;border-radius:12px;background:var(--surface-raised);display:grid;place-items:center;font-size:20px;color:var(--accent)">＋</div>
+                <div><b style="font-size:15px">创建新世界</b><div class="caption" style="margin-top:2px">AI 起草 · 随机脑洞 · 从链接导入</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== 页 3 游玩页（重设计主体）===== -->
+          <div class="page" id="p-play" style="padding-bottom:0;display:none">
+            <!-- 结算摘要条：信息分级第一层 -->
+            <div class="settle-bar" id="settle-bar" style="display:none" data-anno="缺陷④的修复：回合结算不再原地塞全部新信息——先出现一行摘要条（+3 条变化），点开才是分级详情抽屉。" onclick="openDrawer()">
+              <span>⚖</span><span id="settle-text">本回合 3 条变化 · 点开查看</span><span class="chev">⌃</span>
+            </div>
+
+            <!-- 场景插画横幅（M3 挂载效果） -->
+            <div class="scene-banner beat" data-anno="回合插画（M3）：生成中显示骨架占位；失败静默隐藏不占位；点大图放大；🎲 重摇调用同一端点。">
+              <div class="art">🌉</div>
+              <span class="tag">潮声栈桥 · 回合插画</span>
+              <span class="reroll">🎲 重摇</span>
+            </div>
+
+            <!-- 叙事流（唯一滚动区） -->
+            <div class="beat card" style="background:var(--surface-sunken);border-color:transparent" data-anno="叙事卡：单一滚动源。底部操作坞固定在滚动区外，不再出现旧版「上下两个滚动区」。">
+              <div class="beat-loc">潮声栈桥 · 第 2 天 19:10 潮汐</div>
+              <div class="beat-title">港印入手</div>
+              <div class="beat-text" id="play-narrative">潮雾在栈桥下翻涌，灯笼的光晕被水汽揉成一片片模糊的暖斑。米拉把外套的领子竖起来，听见码头尽头传来缆绳绷紧的吱呀声。</div>
+              <div class="dialogue" style="display:none" id="play-dialogue"><b>岚</b> 「雾灯一盏一盏灭掉了。有人不想让我们看清今晚靠岸的是什么。」</div>
+              <div class="feedback" style="display:none" id="play-feedback">
+                <span>获得 港印 ×1</span><span>岚 好感 +1</span><span>任务「点亮雾灯」完成</span>
+              </div>
+            </div>
+
+            <!-- 生成等待演示区（隐藏，点选项后显示） -->
+            <div class="card" id="wait-card" style="display:none;background:var(--surface-sunken);border-color:transparent">
+              <div class="stage-hint"><span class="pulse"></span><span id="stage-text">正在定调这一幕的走向…（已等待 3.2s）</span></div>
+              <div class="skeleton-line w90"></div>
+              <div class="skeleton-line w75"></div>
+              <div class="skeleton-line w60"></div>
+              <div style="display:flex;justify-content:flex-end;margin-top:8px">
+                <button class="btn ghost" style="height:34px;font-size:13px" onclick="demoToast('演示：取消请求，旅程状态不变')">取消本次生成</button>
+              </div>
+            </div>
+
+            <div style="height:12px"></div>
+          </div>
+
+          <!-- ===== 页 4 创作页 ===== -->
+          <div class="page" id="p-create" style="display:none">
+            <div class="h-display" style="font-size:22px">先让灵感成形，<br />再由你签字。</div>
+            <p class="caption" style="margin:10px 0 18px">模型只返回待审阅素材；确认前不创建任何世界或存档。</p>
+
+            <div class="card" data-anno="随机脑洞提升为一等入口：点骰子填充题材/基调/冲突，可改后再生（P2 种子可编辑的入口形态）。">
+              <div style="display:flex;align-items:center;gap:12px">
+                <div style="width:46px;height:46px;border-radius:14px;background:var(--surface-raised);display:grid;place-items:center;font-size:22px;border:1px solid var(--border-strong)">🎲</div>
+                <div style="flex:1"><b style="font-size:15px">随机脑洞</b><div class="caption">没有灵感？摇一个题材组合，可编辑后再生。</div></div>
+                <button class="appbar-btn" onclick="demoIdea()">摇一摇</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="field" style="margin-bottom:14px"><label>体验类型</label>
+                <div class="segment"><span class="on">剧情冒险</span><span>关系叙事</span><span>混合世界</span></div>
+              </div>
+              <div class="field"><label>题材</label><input id="f-genre" value="夜市妖怪侦探社：灯笼鬼吞噬食客的名字" /></div>
+              <div class="field"><label>基调</label><input id="f-tone" value="市井温情 · 轻悬疑" /></div>
+              <div class="field"><label>核心冲突</label><textarea rows="3" id="f-conflict">断名茶寮的常客接连忘记自己的名字，铁嘴阿婆委托主角在灯笼节前查明真相。</textarea></div>
+              <div class="field"><label>主角偏好</label><input id="f-hero" value="外冷内热的年轻茶博士，能听出话里的裂缝" /></div>
+              <div class="field" style="margin-bottom:6px"><label>草案模型</label>
+                <select><option>本机 Ollama · qwen3.5-9b（在线）</option><option>雾港模板 · 无需模型</option></select>
+              </div>
+            </div>
+
+            <button class="btn primary block" onclick="startCreateDemo()">生成待审阅草案</button>
+            <div style="height:8px"></div>
+
+            <!-- 生成中 → 草案审阅演示 -->
+            <div class="card" id="draft-wait" style="display:none">
+              <div class="stage-hint"><span class="pulse"></span><span id="draft-stage">模型正在起草世界 · 已耗时 12s</span></div>
+              <div class="skeleton-line w90"></div><div class="skeleton-line w75"></div><div class="skeleton-line w60"></div>
+            </div>
+            <div class="card" id="draft-review" style="display:none" data-anno="草案审阅：通过校验的绿色徽标 + 可编辑字段；确认按钮始终二次确认（dialog 语义）。">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                <b style="font-family:var(--font-display);font-size:17px">夜市妖怪侦探社</b>
+                <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:var(--success-bg);color:var(--success);border:1px solid color-mix(in srgb,var(--success) 35%,transparent)">已通过规则校验</span>
+              </div>
+              <div class="caption" style="margin-bottom:12px">主角 · 阿茶 ｜ 地点 3 · 角色 4 · 章节 3 · 结局 2</div>
+              <div class="body-text" style="font-size:14px">万味长街的灯笼一夜之间开始「吃名字」：吃过夜市的客人回家后，家人想不起他们是谁。断名茶寮的阿茶能听出话里的裂缝——铁嘴阿婆委托他在灯笼节前找回全街的名字。</div>
+              <div style="display:flex;gap:10px;margin-top:16px">
+                <button class="btn tonal" style="flex:1" onclick="demoToast('演示：编辑素材 → 重新校验')">编辑素材</button>
+                <button class="btn primary" style="flex:1" onclick="confirmCreate()">确认并创建世界</button>
+              </div>
+            </div>
+            <div style="height:16px"></div>
+          </div>
+
+          <!-- ===== 页 5 设置页 ===== -->
+          <div class="page" id="p-settings" style="display:none">
+            <div class="h-display" style="font-size:24px;margin-bottom:14px">设置</div>
+
+            <p class="eyebrow" style="margin-bottom:10px" data-anno="视觉层设置（M3）：视觉服务状态卡 + 自动生成范围开关；测试连接失败给出可操作错误卡而不是一行文本。">视觉生成（ComfyUI）</p>
+            <div class="card">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                <span style="width:9px;height:9px;border-radius:50%;background:var(--success)"></span>
+                <b style="font-size:14.5px">视觉服务已连接</b>
+                <span class="caption" style="margin-left:auto">192.168.199.235:8188</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--text-secondary)">
+                <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" checked style="accent-color:var(--accent)" /> 世界创建时生成封面与立绘</label>
+                <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" checked style="accent-color:var(--accent)" /> 回合结算后生成场景插画</label>
+                <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" style="accent-color:var(--accent)" /> 主角立绘跟随剧情更新</label>
+              </div>
+              <div class="caption" style="margin-top:10px">风格前缀：水墨暗调，雾气，低饱和 · 并发 1</div>
+            </div>
+
+            <p class="eyebrow" style="margin:18px 0 10px">模型</p>
+            <div class="card pressable" onclick="demoToast('演示：模型档案编辑为推入页（可返回）')">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="min-width:0;flex:1">
+                  <b style="font-size:14.5px;overflow-wrap:anywhere">本机 Ollama · qwen3.5-abliterated-9b</b>
+                  <div class="caption" style="margin-top:3px;overflow-wrap:anywhere">ollama · huihui_ai/qwen3.5-abliterated:9b</div>
+                </div>
+                <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:var(--success-bg);color:var(--success)">默认 · 可用</span>
+              </div>
+            </div>
+
+            <p class="eyebrow" style="margin:18px 0 10px">外观</p>
+            <div class="card">
+              <div class="field" style="margin-bottom:10px"><label>主题</label>
+                <div class="segment" id="theme-seg"><span class="on" onclick="setTheme('candle',this)">烛光（暗）</span><span onclick="setTheme('paper',this)">纸页（亮）</span></div>
+              </div>
+              <div class="caption">主题即时生效；暗色为默认，跟随系统不支持（本地 app 固定偏好）。</div>
+            </div>
+
+            <div class="card" style="margin-top:18px">
+              <div class="caption">DZMM v1.12.0 · 数据仅存本机 · ~/.dzmm</div>
+            </div>
+            <div style="height:16px"></div>
+          </div>
+        </div>
+
+        <!-- 游玩页固定操作坞（替代旧版「下半屏嵌套滚动区」） -->
+        <div class="action-dock" id="play-dock" style="display:none">
+          <div class="panel-chips" data-anno="面板按需浮现：任务/行囊/检定是 chip，点开为临时 sheet（sheet=临时输入语义），关闭即回叙事。不再是常驻堆叠。">
+            <span class="chip" onclick="demoToast('演示：任务面板以 sheet 打开（2 个进行中）')">📜 任务 <span class="n">2</span></span>
+            <span class="chip" onclick="demoToast('演示：行囊 sheet（治疗草药×2 · 港印×1）')">🎒 行囊 <span class="n">2</span></span>
+            <span class="chip" onclick="demoToast('演示：检定面板 sheet（洞悉 +3 · DC 5-25）')">🎲 检定</span>
+            <span class="chip" onclick="demoToast('演示：攻击 夜潮鬼影 · 5/8（战斗入口按在场敌人浮现）')">⚔ 攻击 夜潮鬼影 · 5/8</span>
+          </div>
+          <div class="choices" id="play-choices">
+            <button class="choice" onclick="playChoice(this)"><span class="dot">◆</span><span>救岚</span></button>
+            <button class="choice" onclick="playChoice(this)"><span class="dot">◆</span><span>先去灯塔点亮雾灯，弄清今晚靠岸的船到底运的是什么货（超长选项压测样例，折行正常即可）</span></button>
+          </div>
+          <div class="input-row" style="margin-top:10px">
+            <input placeholder="或写下你的行动：我检查码头的灯火…" maxlength="4000" />
+            <button class="send" onclick="playChoice(null)">➤</button>
+          </div>
+          <div class="hint">回合 6 · 单一滚动区：叙事向上滚，操作固定在手边</div>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="tabbar">
+          <div class="tab" data-tab="onboarding" onclick="goTab('onboarding')"><span class="ic">🧭</span>开始</div>
+          <div class="tab" data-tab="worlds" onclick="goTab('worlds')"><span class="ic">🗺️</span>世界</div>
+          <div class="tab" data-tab="play" id="tab-play" onclick="goTab('play')"><span class="ic">📖</span>游玩</div>
+          <div class="tab" data-tab="models" onclick="goTab('models')"><span class="ic">🤖</span>模型</div>
+          <div class="tab" data-tab="settings" onclick="goTab('settings')"><span class="ic">⚙️</span>设置</div>
+        </div>
+
+        <!-- 抽屉：结算详情（信息分级第二层） -->
+        <div class="drawer-mask" id="drawer" onclick="if(event.target===this)closeDrawer()">
+          <div class="drawer" data-anno="抽屉=分级详情：变化按「获得/关系/任务」分组列出，底部直达相关面板。返回路径唯一：下滑或点遮罩关闭。">
+            <div class="grab"></div>
+            <h3>回合 6 · 变化明细</h3>
+            <div class="detail-row"><span class="k">获得</span><span>港印（刻着一整段看不清的旧契约全文压测样例）×1 —— 点击查看物品卡</span></div>
+            <div class="detail-row"><span class="k">关系</span><span>岚 好感 +1（2 → 3）</span></div>
+            <div class="detail-row"><span class="k">任务</span><span>「点亮雾灯」已完成 —— 奖励：洞悉受训 +1</span></div>
+            <div class="detail-row"><span class="k">状态</span><span>潮汐钟 19:10 → 19:55，距警戒水位 50 分钟</span></div>
+            <div style="display:flex;gap:10px;margin-top:14px">
+              <button class="btn tonal" style="flex:1;height:40px;font-size:13.5px" onclick="demoToast('演示：打开行囊 sheet')">查看行囊</button>
+              <button class="btn primary" style="flex:1;height:40px;font-size:13.5px" onclick="closeDrawer()">继续故事</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- dialog：确认创建（dialog=确认语义演示） -->
+        <div class="dialog-mask" id="confirm-dialog">
+          <div class="dialog">
+            <h3>确认创建这个世界？</h3>
+            <p>「夜市妖怪侦探社」将创建为独立世界并开始第一段旅程。草案不会修改任何现有存档。</p>
+            <div class="row">
+              <button class="btn ghost" onclick="closeConfirm()">再看看</button>
+              <button class="btn primary" onclick="demoToast('演示：创建世界并进入第一回合 ✓');closeConfirm()">创建</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ③ 桌面原型 ==================== -->
+<section class="token-section" id="desktop">
+  <h2>③ 桌面原型（3 个关键视图）</h2>
+  <p class="desc">桌面与手机共用 token 与组件结构。差异仅在布局密度与导航容器：桌面用左侧导航（目的地语义），叙事双栏（正文 + 旅程侧账本）；滚动条为主题化细滚动条，不再出现浏览器默认白条。</p>
+</section>
+
+<div class="stage">
+  <div class="device-col">
+    <div class="device-caption"><b>桌面 · 世界视图</b>1160×760 · 点击左导航切换三个视图</div>
+    <div class="desktop">
+      <div class="d-titlebar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <span class="brand">DZMM</span>
+        <span>本地叙事工作台</span>
+        <div class="host"><span class="ok"></span><span>本机服务已就绪 · qwen3.5-9b</span></div>
+      </div>
+      <div class="d-body">
+        <div class="d-sidenav">
+          <div class="item active" onclick="dGo('worlds',this)">🗺️ 世界</div>
+          <div class="item" onclick="dGo('play',this)">📖 游玩</div>
+          <div class="item" onclick="dGo('settings',this)">⚙️ 设置与联动</div>
+          <div class="gap"></div>
+          <div class="item" style="font-size:12.5px;color:var(--text-tertiary)">🎲 随机脑洞（新增入口，对齐手机）</div>
+        </div>
+        <div class="d-main">
+          <!-- 桌面 · 世界 -->
+          <div class="d-view active" id="dv-worlds">
+            <div class="h-display" style="font-size:26px">回到熟悉的世界，<br />或开启新的故事。</div>
+            <p class="body-text" style="margin:10px 0 22px">选择一个世界继续，或创建新的旅程。所有数据仅保存在这台电脑。</p>
+            <div style="display:flex;gap:12px;margin-bottom:24px">
+              <button class="btn primary" onclick="dGo('play',document.querySelectorAll('.d-sidenav .item')[1])">▶ 继续雾港旅程</button>
+              <button class="btn tonal" onclick="demoToast('演示：AI 创作世界（与手机创作页同构）')">✨ AI 创作世界</button>
+              <button class="btn tonal" onclick="demoToast('演示：随机脑洞（桌面新增，与手机对齐）')">🎲 随机脑洞</button>
+            </div>
+            <div class="d-grid">
+              <div class="card pressable" style="padding:0;overflow:hidden" onclick="dGo('play',document.querySelectorAll('.d-sidenav .item')[1])">
+                <div class="cover" style="height:200px;border-radius:0;margin:0">
+                  <div class="art" style="font-size:64px">🏮</div>
+                  <span class="badge">旅程进行中 · 第 2 天 19:10</span>
+                  <span class="cover-title" style="font-size:22px">雾港</span>
+                </div>
+                <div style="padding:16px">
+                  <div class="body-text" style="font-size:14px">潮汐涨落的无名港口。你的名字在这里比命还值钱——潮水淹没栈桥前，把雾灯重新点亮。</div>
+                  <div style="display:flex;gap:8px;margin-top:12px">
+                    <span class="caption">剧情冒险</span><span class="caption">·</span><span class="caption">3 段旅程</span><span class="caption">·</span><span class="caption">战斗已启用</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="card" style="padding:16px">
+                  <b class="h-title" style="font-size:16px">旅程侧账本</b>
+                  <div class="caption" style="margin:10px 0 6px">第 2 天 · 19:10 潮汐 · 距警戒水位 50 分钟</div>
+                  <div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--text-secondary)">
+                    <div>📜 任务 <span class="n" style="background:var(--accent);color:var(--on-accent);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700">2</span></div>
+                    <div>🎒 治疗草药 ×2 · 港印 ×1</div>
+                    <div>🤝 岚 好感 3 · 信任 2</div>
+                    <div>⚔ 夜潮鬼影 5/8（在场）</div>
+                  </div>
+                </div>
+                <div class="card" style="padding:16px">
+                  <b style="font-size:14px">最近旅程</b>
+                  <div class="caption" style="margin-top:8px;line-height:1.8">米拉 · 第 2 次探索<br />已完成 6 回合 · 1 个任务达成</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 桌面 · 游玩 -->
+          <div class="d-view" id="dv-play">
+            <div class="d-chronicle">
+              <div>
+                <div class="scene-banner beat" style="height:210px">
+                  <div class="art" style="font-size:72px">🌉</div>
+                  <span class="tag">潮声栈桥 · 回合插画 · 🎲 重摇</span>
+                </div>
+                <div class="beat card" style="background:var(--surface-sunken);border-color:transparent">
+                  <div class="beat-loc">潮声栈桥 · 第 2 天 19:10 潮汐 · 第二章 · 无名的潮水</div>
+                  <div class="beat-title">港印入手</div>
+                  <div class="beat-text">潮雾在栈桥下翻涌，灯笼的光晕被水汽揉成一片片模糊的暖斑。米拉把外套的领子竖起来，听见码头尽头传来缆绳绷紧的吱呀声——「雾灯一盏一盏灭掉了，」岚压低声音，「有人不想让我们看清今晚靠岸的是什么。」她递来一枚铜制的港印，掌心还带着体温。远处钟楼敲了九下，声音在水汽里发闷，像隔着一层湿布。🦑</div>
+                  <div class="dialogue"><b>岚</b> 「记住，在雾港，名字比命值钱。」</div>
+                  <div class="feedback"><span>获得 港印 ×1</span><span>岚 好感 +1</span><span>任务「点亮雾灯」完成</span></div>
+                </div>
+                <div class="panel-chips" style="margin-top:16px">
+                  <span class="chip">📜 任务 <span class="n">2</span></span>
+                  <span class="chip">🎒 行囊 <span class="n">2</span></span>
+                  <span class="chip">🎲 检定</span>
+                  <span class="chip">⚔ 攻击 夜潮鬼影 · 5/8</span>
+                </div>
+                <div class="choices" style="max-width:640px">
+                  <button class="choice"><span class="dot">◆</span><span>救岚</span></button>
+                  <button class="choice"><span class="dot">◆</span><span>先去灯塔点亮雾灯，弄清今晚靠岸的船到底运的是什么货（超长选项压测样例）</span></button>
+                </div>
+              </div>
+              <aside>
+                <div class="card" style="padding:16px;position:sticky;top:0">
+                  <b class="h-title" style="font-size:15px">旅程账本</b>
+                  <div class="caption" style="margin:8px 0 12px">米拉 · 潮声栈桥</div>
+                  <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-secondary)">
+                    <div>📜 寻找遗物（进行中）</div>
+                    <div>📜 点亮雾灯（已完成 ✓）</div>
+                    <div>🎒 治疗草药 ×2</div>
+                    <div>🎒 港印 ×1</div>
+                    <div>🤝 岚 · 好感 3 信任 2</div>
+                    <div>🧠 洞悉 +3 · 野外生存 +1</div>
+                    <div>⏳ 距警戒水位 50 分钟</div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- 桌面 · 设置 -->
+          <div class="d-view" id="dv-settings">
+            <div class="h-display" style="font-size:24px">设置与联动</div>
+            <p class="body-text" style="margin:8px 0 20px">本机服务、模型、视觉生成与外观。游玩时不会突然打断你。</p>
+            <div class="d-grid">
+              <div>
+                <p class="eyebrow" style="margin-bottom:10px">视觉生成（ComfyUI）</p>
+                <div class="card">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                    <span style="width:9px;height:9px;border-radius:50%;background:var(--success)"></span>
+                    <b style="font-size:14.5px">视觉服务已连接</b>
+                    <span class="caption" style="margin-left:auto">192.168.199.235:8188 · SDXL</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--text-secondary)">
+                    <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" checked style="accent-color:var(--accent)" /> 世界创建时生成封面与立绘</label>
+                    <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" checked style="accent-color:var(--accent)" /> 回合结算后生成场景插画</label>
+                  </div>
+                  <div style="display:flex;gap:10px;margin-top:14px">
+                    <button class="btn tonal" style="height:38px;font-size:13.5px" onclick="demoToast('演示：测试连接 → 状态卡内联更新')">测试连接</button>
+                    <button class="btn ghost" style="height:38px;font-size:13.5px" onclick="demoToast('演示：媒体目录管理（磁盘占用 / 一键清理）')">媒体目录…</button>
+                  </div>
+                </div>
+                <p class="eyebrow" style="margin:20px 0 10px">模型档案</p>
+                <div class="card">
+                  <div style="display:flex;align-items:center;gap:10px;padding:6px 0">
+                    <div style="min-width:0;flex:1"><b style="font-size:14px">本机 Ollama · qwen3.5-abliterated-9b</b><div class="caption" style="margin-top:2px">huihui_ai/qwen3.5-abliterated:9b · 16384 ctx</div></div>
+                    <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:var(--success-bg);color:var(--success)">默认</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <p class="eyebrow" style="margin-bottom:10px">外观</p>
+                <div class="card">
+                  <div class="field"><label>主题</label>
+                    <div class="segment"><span class="on" onclick="setTheme('candle',this)">烛光（暗）</span><span onclick="setTheme('paper',this)">纸页（亮）</span></div>
+                  </div>
+                  <div class="caption">手机与桌面共用同一主题值。</div>
+                </div>
+                <p class="eyebrow" style="margin:20px 0 10px">本机服务</p>
+                <div class="card">
+                  <div class="caption" style="line-height:1.9">状态：可以游玩<br />存档位置：仅此设备（~/.dzmm）<br />合同版本：2026-08-17-content-boundary</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ④ 缺陷对照 ==================== -->
+<section class="token-section" id="mapping">
+  <h2>④ 四类指名缺陷 → 本原型的重设计对照</h2>
+  <p class="desc">与 eval/ux-maturity/audit.md 的 P0 清单一一对应；实现（C/D 阶段）以此表为验收基准。</p>
+  <div class="card" style="max-width:1200px">
+    <div class="detail-row" style="border-bottom:1px solid var(--border);padding:14px 0"><span class="k" style="width:150px;color:var(--accent)">① 奇怪的滚动条</span><span style="font-size:14px;color:var(--text-secondary);line-height:1.7">每屏单一滚动源：手机叙事页 = 叙事列表滚动 + 底部操作坞固定（本原型 p-play 结构）；桌面 = 主题化细滚动条（本原型桌面框已示范样式），固定高度区域显式分配。</span></div>
+    <div class="detail-row" style="border-bottom:1px solid var(--border);padding:14px 0"><span class="k" style="width:150px;color:var(--accent)">② 内容越界/奇怪换行</span><span style="font-size:14px;color:var(--text-secondary);line-height:1.7">全部文本容器 overflow-wrap:anywhere + 行高规则（叙事 1.85）；本原型已埋入超长中文/emoji/长英文串压测样例（世界名/选项/NPC 名/物品名），评审可直接目检折行。</span></div>
+    <div class="detail-row" style="border-bottom:1px solid var(--border);padding:14px 0"><span class="k" style="width:150px;color:var(--accent)">③ 跳转语义混乱</span><span style="font-size:14px;color:var(--text-secondary);line-height:1.7">统一语义：页=目的地可返回（创建/模型编辑 = 推入页）；sheet=临时输入（任务/行囊/检定/扫描结果）；dialog=确认（创建世界/删除）。本原型三类弹层均已示范。</span></div>
+    <div class="detail-row" style="padding:14px 0"><span class="k" style="width:150px;color:var(--accent)">④ 操作后原地塞信息</span><span style="font-size:14px;color:var(--text-secondary);line-height:1.7">回合结算分级呈现：摘要条（+N 条变化，入场动效）→ 抽屉分组明细 → 相关面板深链。新信息永远有入场动效，不整块瞬移。</span></div>
+  </div>
+</section>
+
+<!-- ==================== ⑤ 待决策 ==================== -->
+<section class="token-section" id="openq" style="padding-bottom:80px">
+  <h2>⑤ 请你评审时表态的问题</h2>
+  <div class="card" style="max-width:1200px">
+    <div class="detail-row" style="padding:12px 0;border-bottom:1px solid var(--border)"><span class="k" style="width:64px;color:var(--accent)">Q1</span><span style="font-size:14px;color:var(--text-secondary)">视觉层媒体在原型中用「占位底 + emoji」示意挂载位置——真实生图效果（ComfyUI M4 联调）未验证，是否接受首版仅挂载「已有 done 媒体」+ 优雅占位？</span></div>
+    <div class="detail-row" style="padding:12px 0;border-bottom:1px solid var(--border)"><span class="k" style="width:64px;color:var(--accent)">Q2</span><span style="font-size:14px;color:var(--text-secondary)">流式叙事（手机端逐段显示）改动面大（跨 HTTP/嵌入两层）——是否纳入 v1.12.0 本轮？（桌面已有流式，原型展示的是统一后的等待形态）</span></div>
+    <div class="detail-row" style="padding:12px 0"><span class="k" style="width:64px;color:var(--accent)">Q3</span><span style="font-size:14px;color:var(--text-secondary)">主题：首版只交付「烛光（暗）+ 纸页（亮）」两套，其余 7 套旧氛围主题是否保留为历史兼容（不进 token 系统）？</span></div>
+  </div>
+</section>
+
+<button class="anno-toggle" onclick="document.body.classList.toggle('anno-on');this.textContent=document.body.classList.contains('anno-on')?'关闭设计标注':'显示设计标注'">显示设计标注</button>
+
+<script>
+/* ---------- 手机导航 ---------- */
+const pageTitles = { onboarding: '开始', worlds: '世界', play: '雾港 · 旅程', create: '创建世界', models: '模型', settings: '设置' };
+let currentTab = 'onboarding';
+function goTab(name) {
+  currentTab = name;
+  document.querySelectorAll('.pager .page').forEach(p => {
+    const isTarget = p.id === 'p-' + name;
+    p.classList.toggle('active', isTarget);
+    p.style.display = isTarget ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tabbar .tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  const isPlay = name === 'play';
+  document.getElementById('play-dock').style.display = isPlay ? 'block' : 'none';
+  document.getElementById('m-appbar-title').textContent = pageTitles[name] ?? name;
+  const ghost = document.getElementById('m-appbar-ghost');
+  const action = document.getElementById('m-appbar-action');
+  if (name === 'create') { ghost.style.display = 'inline-block'; ghost.textContent = '‹ 返回'; ghost.onclick = () => goTab('worlds'); action.style.display = 'none'; }
+  else if (name === 'play') { ghost.style.display = 'inline-block'; ghost.textContent = '‹ 世界'; ghost.onclick = () => goTab('worlds'); action.style.display = 'none'; }
+  else { ghost.style.display = 'none'; action.style.display = 'inline-block'; action.textContent = name === 'worlds' ? '＋ 新世界' : ''; action.onclick = () => goCreate(); action.style.display = name === 'worlds' ? 'inline-block' : 'none'; }
+  if (name !== 'play' && name !== 'onboarding') document.getElementById('p-' + name).scrollTop = 0;
+}
+function goCreate() { goTab('create'); }
+function enterPlay() {
+  goTab('play');
+  const bar = document.getElementById('settle-bar');
+  setTimeout(() => { if (currentTab === 'play') bar.style.display = 'flex'; }, 600);
+}
+/* ---------- 游玩交互：选项 → 等待 → 流式 → 结算 ---------- */
+function playChoice(btn) {
+  if (currentTab !== 'play') goTab('play');
+  const wait = document.getElementById('wait-card');
+  const narr = document.getElementById('play-narrative');
+  wait.style.display = 'block';
+  wait.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  narr.style.opacity = .35;
+  const stages = ['正在定调这一幕的走向…', '正在编织对话与线索…', '正在结算你的行动结果…'];
+  let s = 0, t = 3.2;
+  const timer = setInterval(() => { t += .8; document.getElementById('stage-text').textContent = stages[Math.min(s++, 2)] + `（已等待 ${t.toFixed(1)}s）`; }, 700);
+  setTimeout(() => {
+    clearInterval(timer);
+    wait.style.display = 'none';
+    narr.style.opacity = 1;
+    narr.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    narr.textContent = '你握紧港印冲向缆绳绷紧的方向。雾里浮出一道高瘦的影子——夜潮鬼影正俯身缠住一盏未灭的雾灯，灯焰在它指缝间挣扎明灭。岚朝你喊：「印！把印按在灯座上！」';
+    document.getElementById('play-dialogue').style.display = 'block';
+    const fb = document.getElementById('play-feedback');
+    fb.style.display = 'flex';
+    const bar = document.getElementById('settle-bar');
+    bar.style.display = 'flex';
+    bar.querySelector('span:nth-child(2)').textContent = '本回合 3 条变化 · 点开查看';
+  }, 3600);
+}
+function openDrawer() { document.getElementById('drawer').classList.add('open'); }
+function closeDrawer() { document.getElementById('drawer').classList.remove('open'); }
+function confirmCreate() { document.getElementById('confirm-dialog').classList.add('open'); }
+function closeConfirm() { document.getElementById('confirm-dialog').classList.remove('open'); }
+/* ---------- 创作交互 ---------- */
+function startCreateDemo() {
+  const w = document.getElementById('draft-wait');
+  w.style.display = 'block';
+  let t = 12;
+  const timer = setInterval(() => { t += 3; document.getElementById('draft-stage').textContent = `模型正在起草世界 · 已耗时 ${t}s`; }, 900);
+  setTimeout(() => {
+    clearInterval(timer);
+    w.style.display = 'none';
+    const dr = document.getElementById('draft-review');
+    dr.style.display = 'block';
+    dr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 3200);
+}
+function demoIdea() {
+  document.getElementById('f-genre').value = '火锅江湖：九宫格联盟的秘方失窃，锅底开始说出真话';
+  document.getElementById('f-tone').value = '市井武侠 · 荒诞喜感';
+  document.getElementById('f-conflict').value = '秘方泄露当晚，三家老铺的锅底同时开嗓指认凶手；联盟大会明天就开。';
+  document.getElementById('f-hero').value = '云飞扬 · 夜市小摊主，抄得一手好锅铲';
+}
+/* ---------- 桌面导航 ---------- */
+function dGo(name, el) {
+  document.querySelectorAll('.d-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('dv-' + name).classList.add('active');
+  document.querySelectorAll('.d-sidenav .item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+/* ---------- 主题 ---------- */
+function setTheme(t, el) {
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('#theme-seg span').forEach(s => s.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.segment').forEach(seg => { if (seg.id !== 'theme-seg') seg.querySelectorAll('span').forEach(s => s.classList.toggle('on', s.textContent.includes(t === 'candle' ? '烛光' : '纸页'))); });
+}
+function demoToast(msg) {
+  let t = document.getElementById('proto-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'proto-toast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#2a2118;color:#f2e6c8;padding:10px 18px;border-radius:12px;font-size:14px;border:1px solid rgba(226,165,88,.4);box-shadow:0 12px 36px rgba(0,0,0,.5);z-index:99;transition:opacity .2s;pointer-events:none';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = 1;
+  clearTimeout(t._h);
+  t._h = setTimeout(() => (t.style.opacity = 0), 2200);
+}
+</script>
+</body>
+</html>

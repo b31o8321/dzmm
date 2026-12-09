@@ -1,5 +1,27 @@
 # DZMM 活跃交付索引
 
+## 2026-12-09 v1.12.0 UX 跃升 — A 审计 + B 设计原型（评审门已到，等用户表态）
+
+- 触发：用户二次判定手机+Mac「不像正式 app，像毕业作品」；方案
+  `docs/plans/2026-12-09-ux-leap-plan.md`（design-led：先工件评审，后动代码）
+- **A 审计** → `eval/ux-maturity/audit.md`：桌面全旅程真实走查完成
+  （playwright+Chrome，沙箱数据目录，qwen3.5-9b-no-think 真实起草+游玩），
+  截图 `eval/ux-maturity/screenshots/desktop/`；四类指名缺陷取证：手机游玩页
+  双滚动区（play_page.dart:644/718/770）、结算信息无分级、导航语义混用、
+  视觉零锚点为 P0；桌面另见原生 window.confirm 出戏、缺随机脑洞/检定入口
+- ⚠️ 手机像素截图待补（两项环境阻塞，audit.md §6 有恢复命令）：
+  ① 模拟器镜像 10-28 被清理 + dl.google.com 不可达 + 国内镜像无包；
+  ② Xcode 许可证未接受挡住 flutter test。golden 渲染工具已备好
+  （`eval/ux-maturity/tools/ux_audit_golden_test.dart`）
+- **B 设计** → `docs/plans/v120-ux-prototype.html`：设计 token（烛光暗+纸页亮，
+  对比度 AA+ 硬约束，叙事 17px/1.85 独立字阶）+ 可点击原型（手机 5 页 +
+  桌面 3 视图）；交互链路程序化验证零 JS 错误；状态截图 9 张
+  `screenshots/prototype/`；呈现 M3 挂载形态/流式等待/结算摘要条+抽屉/
+  统一弹层语义/超长中文+emoji 压测样例
+- **评审门（停止点）**：等用户对原型表态 + 三个决策（Q1 首版只挂已生成媒体？
+  Q2 流式叙事入本轮？Q3 主题收敛两套？）→ 通过后才进入 C/D 实现
+- 本轮零产品代码改动；audit/原型/工具均为新增工件
+
 ## 2026-10-03 手机 App 六小时对抗成熟度冲刺（终态）
 
 - 分支 main @ 1009530（已推送）；flutter 38 绿 / analyze 清洁 / backend 254 绿

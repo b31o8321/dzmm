@@ -1,0 +1,281 @@
+[
+  {
+    "step": "first-launch",
+    "status": "lands-worlds",
+    "detail": {},
+    "t": "2026-12-09T09:25:37.175Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "01-first-launch-desktop",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:38.835Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "02-worlds-empty",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:39.284Z"
+  },
+  {
+    "step": "measure:worlds-empty",
+    "status": "ok",
+    "detail": {
+      "docScrollH": 800,
+      "winH": 800,
+      "pageScrolls": false,
+      "scrollables": [],
+      "hOverflows": []
+    }
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "03a-settings-general",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:39.766Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "03-models-list",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:40.234Z"
+  },
+  {
+    "step": "good-profile",
+    "status": "existing",
+    "detail": {},
+    "t": "2026-12-09T09:25:40.237Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "03b-models-with-profile",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:40.688Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "04-model-test-ok",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:42.161Z"
+  },
+  {
+    "step": "test-conn",
+    "status": "done",
+    "detail": {},
+    "t": "2026-12-09T09:25:42.161Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "05-model-test-error",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:43.832Z"
+  },
+  {
+    "step": "test-conn-err",
+    "status": "done",
+    "detail": {},
+    "t": "2026-12-09T09:25:43.832Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "06-create-page",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:44.731Z"
+  },
+  {
+    "step": "measure:create-page",
+    "status": "ok",
+    "detail": {
+      "docScrollH": 800,
+      "winH": 800,
+      "pageScrolls": false,
+      "scrollables": [
+        {
+          "tag": "DIV",
+          "cls": "shell-body",
+          "clientH": 735,
+          "scrollH": 1687,
+          "clientW": 1232,
+          "scrollW": 1232,
+          "axis": "y"
+        }
+      ],
+      "hOverflows": []
+    }
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "06b-create-manual-fogharbor",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:46.017Z"
+  },
+  {
+    "step": "compose",
+    "status": "done",
+    "detail": {},
+    "t": "2026-12-09T09:25:46.220Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "09-creating-world",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:47.475Z"
+  },
+  {
+    "step": "enter-run",
+    "status": "done",
+    "detail": {},
+    "t": "2026-12-09T09:25:47.534Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "10-play-first-turn",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:49.017Z"
+  },
+  {
+    "step": "measure:play-first",
+    "status": "ok",
+    "detail": {
+      "docScrollH": 800,
+      "winH": 800,
+      "pageScrolls": false,
+      "scrollables": [
+        {
+          "tag": "DIV",
+          "cls": "shell-body",
+          "clientH": 735,
+          "scrollH": 841,
+          "clientW": 1232,
+          "scrollW": 1232,
+          "axis": "y"
+        }
+      ],
+      "hOverflows": []
+    }
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "11-play-streaming-mid",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:25:53.523Z"
+  },
+  {
+    "step": "stream",
+    "status": "captured",
+    "detail": {},
+    "t": "2026-12-09T09:25:53.523Z"
+  },
+  {
+    "step": "turn1",
+    "status": "timeout",
+    "detail": {},
+    "t": "2026-12-09T09:26:23.535Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "12-play-turn1-done",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:26:24.807Z"
+  },
+  {
+    "step": "turn2",
+    "status": "submitted",
+    "detail": {},
+    "t": "2026-12-09T09:26:24.840Z"
+  },
+  {
+    "step": "turn2",
+    "status": "settle-timeout",
+    "detail": {},
+    "t": "2026-12-09T09:26:54.843Z"
+  },
+  {
+    "step": "turn3",
+    "status": "submitted",
+    "detail": {},
+    "t": "2026-12-09T09:26:54.898Z"
+  },
+  {
+    "step": "turn3",
+    "status": "settle-timeout",
+    "detail": {},
+    "t": "2026-12-09T09:27:24.906Z"
+  },
+  {
+    "step": "turn4",
+    "status": "error",
+    "detail": {
+      "msg": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('input[name=\"player-action\"]')\n"
+    },
+    "t": "2026-12-09T09:27:54.917Z"
+  },
+  {
+    "step": "desktop-entries",
+    "status": "done",
+    "detail": {
+      "combat": false,
+      "combatButtons": 0,
+      "questPanel": 0,
+      "skillPanel": 0
+    },
+    "t": "2026-12-09T09:27:54.922Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "14-play-final-state",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:27:55.439Z"
+  },
+  {
+    "step": "shot",
+    "status": "ok",
+    "detail": {
+      "name": "15-themes",
+      "fullPage": false
+    },
+    "t": "2026-12-09T09:27:56.498Z"
+  }
+]
